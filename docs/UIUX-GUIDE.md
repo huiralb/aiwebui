@@ -24,7 +24,7 @@ The primary layout is three-panel:
 
 ### Sidebar: rail + child panel
 
-The left sidebar uses a two-panel "rail + child panel" pattern: the rail is icon-only (narrow) serving as the anchor/controller; selecting a rail item opens its child panel (a full panel with header, back/close, and title) rather than expanding list items. Child panels support pin/close, ESC/back to dismiss, focus management, role="navigation" for the rail and role="region" + aria-labelledby for child panels, lazy-loading heavy content, and syncing panel state with routing. On mobile the rail becomes a hamburger and child panels become slide-overs or fullscreen.
+The left sidebar uses a two-panel "rail + child panel" pattern: the rail is icon-only (narrow) serving as the anchor/controller; selecting a rail item opens its child panel (a full panel with header, back/close, and title) rather than expanding list items. Child panels support pin/close, ESC/back to dismiss, focus management, role="navigation" for the rail and role="region" + aria-labelledby for child panels, lazy-loading heavy content, and syncing panel state with routing. When the active panel is route-driven, derive the active state from the pathname rather than the full URL so query params (for example dashboard filters) do not collapse the child panel. On mobile the rail becomes a hamburger and child panels become slide-overs or fullscreen.
 
 Model, profile, workspace, attachments, voice input, context usage, Stop, and
 Send controls live in the composer footer. Settings and session-level tools live

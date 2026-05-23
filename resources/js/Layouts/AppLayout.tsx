@@ -97,12 +97,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         ? user.name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
         : '?';
 
-    /* Active nav item derived from URL */
-    const activeNav = navItems.find(({ href }) => url === href || url.startsWith(href + '/'));
+    /* Active nav item derived from pathname only so query params keep the dashboard panel alive */
+    const currentPath = url.split('?')[0].split('#')[0];
+    const activeNav = navItems.find(({ href }) => currentPath === href || currentPath.startsWith(href + '/'));
 
     /* Rail icon click: toggle panel if already active, else navigate */
     const handleRailClick = useCallback((item: NavItem) => {
-        const isActive = url === item.href || url.startsWith(item.href + '/');
+        const isActive = currentPath === item.href || currentPath.startsWith(item.href + '/');
         if (isActive) {
             setSidebarOpen((o) => {
                 localStorage.setItem('sidebar-open', o ? '0' : '1');
@@ -113,7 +114,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             localStorage.setItem('sidebar-open', '1');
             router.visit(item.href);
         }
-    }, [url]);
+    }, [currentPath]);
 
     return (
         <div style={{ display: 'flex', height: '100vh', background: 'var(--bg)', color: 'var(--text)', overflow: 'hidden' }}>
@@ -142,7 +143,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 {/* Nav icons */}
                 {navItems.map((item) => {
                     const { href, label, Icon } = item;
-                    const active = url === href || url.startsWith(href + '/');
+                    const active = currentPath === href || currentPath.startsWith(href + '/');
                     return (
                         <button
                             key={href}
@@ -222,7 +223,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 ) : (
                     <nav style={{ flex: 1, padding: '8px 8px', display: 'flex', flexDirection: 'column', gap: 2, overflowY: 'auto' }}>
                         {navItems.map(({ href, label, Icon }) => {
-                            const active = url === href || url.startsWith(href + '/');
+                            const active = currentPath === href || currentPath.startsWith(href + '/');
                             return (
                                 <Link key={href} href={href} style={{
                                     display: 'flex', alignItems: 'center', gap: 8,
