@@ -1,5 +1,7 @@
 import { Head } from '@inertiajs/react';
+import { usePage } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
+import { parseDashboardFilters } from '@/Components/DashboardSidebarPanel';
 import {
     AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts';
@@ -22,15 +24,44 @@ const defaultStats: StatCard[] = [
     { label: 'Conversion',     value: '3.6%',   delta: '+0.4%',  positive: true },
 ];
 
-const chartData = [
-    { month: 'Jan', value: 3200 },
-    { month: 'Feb', value: 4800 },
-    { month: 'Mar', value: 4100 },
-    { month: 'Apr', value: 6200 },
-    { month: 'May', value: 5800 },
-    { month: 'Jun', value: 7400 },
-    { month: 'Jul', value: 8100 },
-];
+const chartDataByRange: Record<string, { month: string; value: number }[]> = {
+    today: [
+        { month: '08:00', value: 320 },
+        { month: '10:00', value: 580 },
+        { month: '12:00', value: 740 },
+        { month: '14:00', value: 610 },
+        { month: '16:00', value: 890 },
+        { month: '18:00', value: 720 },
+    ],
+    '7d': [
+        { month: 'Mon', value: 1200 },
+        { month: 'Tue', value: 1800 },
+        { month: 'Wed', value: 1500 },
+        { month: 'Thu', value: 2200 },
+        { month: 'Fri', value: 2800 },
+        { month: 'Sat', value: 2100 },
+        { month: 'Sun', value: 1900 },
+    ],
+    '30d': [
+        { month: 'Jan', value: 3200 },
+        { month: 'Feb', value: 4800 },
+        { month: 'Mar', value: 4100 },
+        { month: 'Apr', value: 6200 },
+        { month: 'May', value: 5800 },
+        { month: 'Jun', value: 7400 },
+        { month: 'Jul', value: 8100 },
+    ],
+    '90d': [
+        { month: 'Q1 W1', value: 5200 },
+        { month: 'Q1 W2', value: 7100 },
+        { month: 'Q1 W3', value: 6800 },
+        { month: 'Q1 W4', value: 9400 },
+        { month: 'Q2 W1', value: 11200 },
+        { month: 'Q2 W2', value: 10500 },
+        { month: 'Q2 W3', value: 13800 },
+        { month: 'Q2 W4', value: 15100 },
+    ],
+};
 
 const recentActivity = [
     { id: 1, user: 'Alice Smith',    action: 'Created report',   time: '2m ago',  status: 'success' },
@@ -66,6 +97,21 @@ const statusColors: Record<string, string> = {
 };
 
 export default function Dashboard({ stats = defaultStats }: DashboardProps) {
+    const { url } = usePage();
+    const { dateRange, status } = parseDashboardFilters(url);
+
+    const chartData = chartDataByRange[dateRange] ?? chartDataByRange['30d'];
+
+    const filteredActivity = status === 'all'
+        ? recentActivity
+        : recentActivity.filter((r) => r.status === status);
+
+    const chartLabel: Record<string, string> = {
+        today: 'Revenue today (hourly)',
+        '7d':  'Revenue — last 7 days',
+        '30d': 'Revenue over time',
+        '90d': 'Revenue — last 90 days',
+    };
     return (
         <>
             <Head title="Dashboard" />
@@ -89,7 +135,7 @@ export default function Dashboard({ stats = defaultStats }: DashboardProps) {
                     borderRadius: 'var(--radius-card)',
                     padding: '20px',
                 }}>
-                    <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--strong)', marginBottom: 16 }}>Revenue over time</div>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--strong)', marginBottom: 16 }}>{chartLabel[dateRange] ?? 'Revenue over time'}</div>
                     <ResponsiveContainer width="100%" height={200}>
                         <AreaChart data={chartData} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
                             <defs>
@@ -121,8 +167,15 @@ export default function Dashboard({ stats = defaultStats }: DashboardProps) {
                     borderRadius: 'var(--radius-card)',
                     overflow: 'hidden',
                 }}>
-                    <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)' }}>
+                    <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                         <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--strong)' }}>Recent Activity</div>
+                        {status !== 'all' && (
+                            <span style={{
+                                fontSize: 'var(--font-size-xs)', color: 'var(--accent-text)',
+                                background: 'var(--accent-bg)', padding: '2px 8px',
+                                borderRadius: 'var(--radius-pill)', fontWeight: 500,
+                            }}>{status}</span>
+                        )}
                     </div>
                     <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                         <thead>
@@ -137,7 +190,13 @@ export default function Dashboard({ stats = defaultStats }: DashboardProps) {
                             </tr>
                         </thead>
                         <tbody>
-                            {recentActivity.map((row, i) => (
+                            {filteredActivity.length === 0 ? (
+                                <tr>
+                                    <td colSpan={4} style={{ padding: '24px 20px', textAlign: 'center', fontSize: 'var(--font-size-sm)', color: 'var(--muted)' }}>
+                                        No activity matches the current filter.
+                                    </td>
+                                </tr>
+                            ) : filteredActivity.map((row, i) => (
                                 <tr key={row.id} style={{ borderTop: i === 0 ? 'none' : '1px solid var(--border-subtle)' }}>
                                     <td style={{ padding: '12px 20px', fontSize: 'var(--font-size-sm)', color: 'var(--strong)', fontWeight: 500 }}>{row.user}</td>
                                     <td style={{ padding: '12px 20px', fontSize: 'var(--font-size-sm)', color: 'var(--text)' }}>{row.action}</td>

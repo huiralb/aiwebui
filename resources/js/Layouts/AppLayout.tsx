@@ -13,6 +13,7 @@ import {
     SwatchIcon,
     XMarkIcon,
 } from '@heroicons/react/24/outline';
+import DashboardSidebarPanel from '@/Components/DashboardSidebarPanel';
 
 interface NavItem {
     href: string;
@@ -215,29 +216,33 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                     </div>
                 </div>
 
-                {/* Panel nav links */}
-                <nav style={{ flex: 1, padding: '8px 8px', display: 'flex', flexDirection: 'column', gap: 2, overflowY: 'auto' }}>
-                    {navItems.map(({ href, label, Icon }) => {
-                        const active = url === href || url.startsWith(href + '/');
-                        return (
-                            <Link key={href} href={href} style={{
-                                display: 'flex', alignItems: 'center', gap: 8,
-                                padding: '7px 10px',
-                                borderRadius: 'var(--radius-md)',
-                                fontSize: 'var(--font-size-sm)',
-                                fontWeight: active ? 500 : 400,
-                                color: active ? 'var(--accent-text)' : 'var(--muted)',
-                                background: active ? 'var(--accent-bg)' : 'transparent',
-                                textDecoration: 'none',
-                                transition: 'background 0.12s, color 0.12s',
-                                whiteSpace: 'nowrap',
-                            }}>
-                                <Icon style={{ width: 14, height: 14, flexShrink: 0 }} className="" />
-                                {label}
-                            </Link>
-                        );
-                    })}
-                </nav>
+                {/* Panel content — context-aware per active nav item */}
+                {activeNav?.href === '/dashboard' ? (
+                    <DashboardSidebarPanel />
+                ) : (
+                    <nav style={{ flex: 1, padding: '8px 8px', display: 'flex', flexDirection: 'column', gap: 2, overflowY: 'auto' }}>
+                        {navItems.map(({ href, label, Icon }) => {
+                            const active = url === href || url.startsWith(href + '/');
+                            return (
+                                <Link key={href} href={href} style={{
+                                    display: 'flex', alignItems: 'center', gap: 8,
+                                    padding: '7px 10px',
+                                    borderRadius: 'var(--radius-md)',
+                                    fontSize: 'var(--font-size-sm)',
+                                    fontWeight: active ? 500 : 400,
+                                    color: active ? 'var(--accent-text)' : 'var(--muted)',
+                                    background: active ? 'var(--accent-bg)' : 'transparent',
+                                    textDecoration: 'none',
+                                    transition: 'background 0.12s, color 0.12s',
+                                    whiteSpace: 'nowrap',
+                                }}>
+                                    <Icon style={{ width: 14, height: 14, flexShrink: 0 }} className="" />
+                                    {label}
+                                </Link>
+                            );
+                        })}
+                    </nav>
+                )}
 
                 {/* User info footer */}
                 {user && (
