@@ -1,0 +1,167 @@
+@import "tailwindcss";
+
+/* ── Design token scale (from DESIGN.md) ── */
+:root {
+  /* Light mode — warm parchment palette */
+  --bg:           #FEFCF7;
+  --sidebar:      #FAF7F0;
+  --surface:      #F3EEE3;
+  --surface-subtle: rgba(0,0,0,.025);
+  --surface-subtle-hover: rgba(0,0,0,.045);
+  --topbar-bg:    rgba(250,247,240,.98);
+  --border:       #E0D8C8;
+  --border-subtle: rgba(0,0,0,.08);
+  --border-muted:  rgba(0,0,0,.12);
+  --text:         #1A1610;
+  --muted:        #5C5344;
+  --strong:       #0F0D08;
+  --code-bg:      #F5F0E5;
+  --code-text:    #8b4513;
+  --input-bg:     rgba(0,0,0,.03);
+  --hover-bg:     rgba(0,0,0,.05);
+  --focus-ring:   rgba(184,134,11,.35);
+
+  /* Semantic */
+  --success: #3D8B40;
+  --warning: #E68A00;
+  --error:   #C62828;
+  --info:    #0288A8;
+
+  /* Default accent — gold */
+  --accent:            #B8860B;
+  --accent-hover:      #996F08;
+  --accent-bg:         rgba(184,134,11,0.08);
+  --accent-bg-strong:  rgba(184,134,11,0.15);
+  --accent-text:       #8B6508;
+
+  /* Radius (DESIGN.md: rows 4-8px, cards 8-12px, pills 999px) */
+  --radius-sm:   4px;
+  --radius-md:   8px;
+  --radius-card: 8px;
+  --radius-lg:   12px;
+  --radius-pill: 999px;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+
+  /* Typography (DESIGN.md: 11px meta, 12px labels, 14px body, 16-18px headings) */
+  --font-ui:   -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, monospace;
+  --font-size-xs: 11px;
+  --font-size-sm: 12px;
+  --font-size-md: 14px;
+
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ── Dark mode ── */
+:root.dark {
+  --bg:           #0D0D1A;
+  --sidebar:      #141425;
+  --surface:      #1A1A2E;
+  --surface-subtle: rgba(255,255,255,.025);
+  --surface-subtle-hover: rgba(255,255,255,.045);
+  --topbar-bg:    rgba(20,20,37,.98);
+  --border:       #2A2A45;
+  --border-subtle: rgba(255,255,255,.075);
+  --border-muted:  rgba(255,255,255,.12);
+  --text:         #FFF8DC;
+  --muted:        #C0C0C0;
+  --strong:       #ffffff;
+  --code-bg:      #1A1A2E;
+  --code-text:    #f0c27f;
+  --input-bg:     rgba(255,255,255,.04);
+  --hover-bg:     rgba(255,255,255,.06);
+  --focus-ring:   rgba(255,215,0,.35);
+
+  --success: #4CAF50;
+  --warning: #FFA726;
+  --error:   #EF5350;
+  --info:    #4DD0E1;
+
+  --accent:           #FFD700;
+  --accent-hover:     #FFBF00;
+  --accent-bg:        rgba(255,215,0,0.08);
+  --accent-bg-strong: rgba(255,215,0,0.15);
+  --accent-text:      #FFD700;
+}
+
+/* ── Font size modifiers ── */
+:root[data-font-size="small"]  { font-size: 12px; }
+:root[data-font-size="large"]  { font-size: 16px; }
+:root[data-font-size="xlarge"] { font-size: 18px; }
+
+/* ── Skins — accent-only overrides (light) ── */
+:root[data-skin="ares"]     { --accent:#C0392B;--accent-hover:#A93226;--accent-bg:rgba(192,57,43,0.08);--accent-bg-strong:rgba(192,57,43,0.15);--accent-text:#922B21; }
+:root[data-skin="mono"]     { --accent:#666;--accent-hover:#555;--accent-bg:rgba(102,102,102,0.08);--accent-bg-strong:rgba(102,102,102,0.15);--accent-text:#555; }
+:root[data-skin="slate"]    { --accent:#475569;--accent-hover:#334155;--accent-bg:rgba(71,85,105,0.08);--accent-bg-strong:rgba(71,85,105,0.15);--accent-text:#334155; }
+:root[data-skin="poseidon"] { --accent:#0369A1;--accent-hover:#025080;--accent-bg:rgba(3,105,161,0.08);--accent-bg-strong:rgba(3,105,161,0.15);--accent-text:#025080; }
+:root[data-skin="sisyphus"] { --accent:#7C3AED;--accent-hover:#6D28D9;--accent-bg:rgba(124,58,237,0.08);--accent-bg-strong:rgba(124,58,237,0.15);--accent-text:#6D28D9; }
+:root[data-skin="charizard"]{ --accent:#EA580C;--accent-hover:#C2410C;--accent-bg:rgba(234,88,12,0.08);--accent-bg-strong:rgba(234,88,12,0.15);--accent-text:#C2410C; }
+:root[data-skin="nous"]     { --accent:#2563EB;--accent-hover:#1D4ED8;--accent-bg:rgba(37,99,235,0.08);--accent-bg-strong:rgba(37,99,235,0.15);--accent-text:#1D4ED8; }
+
+/* Sienna — full palette rewrite */
+:root[data-skin="sienna"] {
+  --bg:#FAF9F5;--sidebar:#F0EEE6;--surface:#FFFFFF;
+  --border:#E7E4DB;--text:#1F1E1C;--muted:#6B6A63;
+  --accent:#D97757;--accent-hover:#BF6545;--accent-bg:rgba(217,119,87,0.09);--accent-bg-strong:rgba(217,119,87,0.18);--accent-text:#A55237;
+  --input-bg:rgba(20,19,17,0.035);--hover-bg:rgba(20,19,17,0.05);--focus-ring:rgba(217,119,87,0.3);
+}
+:root.dark[data-skin="sienna"] {
+  --bg:#1F1E1C;--sidebar:#262522;--surface:#2C2B28;
+  --border:#3A3935;--text:#EDEBE3;--muted:#A3A197;
+  --accent:#E0896D;--accent-hover:#D97757;--accent-bg:rgba(224,137,109,0.12);--accent-bg-strong:rgba(224,137,109,0.22);--accent-text:#E6A88A;
+  --input-bg:rgba(255,255,255,0.045);--hover-bg:rgba(255,255,255,0.07);--focus-ring:rgba(224,137,109,0.35);
+}
+
+/* Catppuccin — Latte/Mocha */
+:root[data-skin="catppuccin"] {
+  --bg:#EFF1F5;--sidebar:#E6E9EF;--surface:#FFFFFF;
+  --border:#CCD0DA;--text:#4C4F69;--muted:#7C7F93;
+  --accent:#8839EF;--accent-hover:#6C26D6;--accent-bg:rgba(136,57,239,0.09);--accent-bg-strong:rgba(136,57,239,0.18);--accent-text:#8839EF;
+  --input-bg:rgba(30,30,46,0.035);--hover-bg:rgba(30,30,46,0.05);--focus-ring:rgba(136,57,239,0.3);
+}
+:root.dark[data-skin="catppuccin"] {
+  --bg:#1E1E2E;--sidebar:#181825;--surface:#313244;
+  --border:#45475A;--text:#CDD6F4;--muted:#A6ADC8;
+  --accent:#CBA6F7;--accent-hover:#B490EE;--accent-bg:rgba(203,166,247,0.1);--accent-bg-strong:rgba(203,166,247,0.18);--accent-text:#CBA6F7;
+  --input-bg:rgba(255,255,255,0.04);--hover-bg:rgba(255,255,255,0.06);--focus-ring:rgba(203,166,247,0.3);
+}
+
+/* Geist Contrast */
+:root[data-skin="geist-contrast"] {
+  --bg:#FFFFFF;--sidebar:#F5F5F5;--surface:#FAFAFA;
+  --border:#EBEBEB;--text:#000;--muted:#666;
+  --accent:#000;--accent-hover:#333;--accent-bg:rgba(0,0,0,0.05);--accent-bg-strong:rgba(0,0,0,0.1);--accent-text:#000;
+}
+:root.dark[data-skin="geist-contrast"] {
+  --bg:#000;--sidebar:#0a0a0a;--surface:#111;
+  --border:#333;--text:#FAFAFA;--muted:#888;
+  --accent:#FFF175;--accent-hover:#FFE800;--accent-bg:rgba(255,241,117,0.08);--accent-bg-strong:rgba(255,241,117,0.15);--accent-text:#FFF175;
+}
+
+/* Skins — dark mode accent-only overrides */
+:root.dark[data-skin="ares"]     { --accent:#FF4444;--accent-hover:#CC3333;--accent-bg:rgba(255,68,68,0.08);--accent-bg-strong:rgba(255,68,68,0.15);--accent-text:#FF4444; }
+:root.dark[data-skin="mono"]     { --accent:#CCC;--accent-hover:#999;--accent-bg:rgba(204,204,204,0.08);--accent-bg-strong:rgba(204,204,204,0.15);--accent-text:#CCC; }
+:root.dark[data-skin="slate"]    { --accent:#94A3B8;--accent-hover:#64748B;--accent-bg:rgba(148,163,184,0.08);--accent-bg-strong:rgba(148,163,184,0.15);--accent-text:#94A3B8; }
+:root.dark[data-skin="poseidon"] { --accent:#0EA5E9;--accent-hover:#0284C7;--accent-bg:rgba(14,165,233,0.08);--accent-bg-strong:rgba(14,165,233,0.15);--accent-text:#0EA5E9; }
+:root.dark[data-skin="sisyphus"] { --accent:#A78BFA;--accent-hover:#8B5CF6;--accent-bg:rgba(167,139,250,0.08);--accent-bg-strong:rgba(167,139,250,0.15);--accent-text:#A78BFA; }
+:root.dark[data-skin="charizard"]{ --accent:#FB923C;--accent-hover:#F97316;--accent-bg:rgba(251,146,60,0.08);--accent-bg-strong:rgba(251,146,60,0.15);--accent-text:#FB923C; }
+:root.dark[data-skin="nous"]     { --accent:#60A5FA;--accent-hover:#3B82F6;--accent-bg:rgba(96,165,250,0.08);--accent-bg-strong:rgba(96,165,250,0.15);--accent-text:#60A5FA; }
+
+/* ── Base styles ── */
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* ── Scrollbar (thin, themed) ── */
+* { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: var(--radius-pill); }
