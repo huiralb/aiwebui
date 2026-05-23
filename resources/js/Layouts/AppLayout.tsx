@@ -7,8 +7,6 @@ import {
     UsersIcon,
     Cog6ToothIcon,
     BellIcon,
-    ChevronLeftIcon,
-    ChevronRightIcon,
     SunIcon,
     MoonIcon,
     ComputerDesktopIcon,
@@ -19,7 +17,7 @@ import {
 interface NavItem {
     href: string;
     label: string;
-    Icon: React.ComponentType<{ className?: string }>;
+    Icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
 }
 
 const navItems: NavItem[] = [
@@ -74,8 +72,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     const { url, props } = usePage<SharedProps>();
     const user = props.auth?.user;
 
-    const [collapsed,   setCollapsed]   = useState(false);
-    const [panelOpen,   setPanelOpen]   = useState(false);
+    const [sidebarOpen, setSidebarOpen] = useState<boolean>(() => localStorage.getItem('sidebar-open') !== '0');
+    const [appearOpen,  setAppearOpen]  = useState(false);
     const [theme,       setTheme]       = useState<Theme>(() => (localStorage.getItem('theme') as Theme) || 'system');
     const [skin,        setSkin]        = useState<Skin>(() => (localStorage.getItem('skin') as Skin) || 'default');
     const [fontSize,    setFontSize]    = useState<FontSize>(() => (localStorage.getItem('fontSize') as FontSize) || 'default');
@@ -98,47 +96,133 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         ? user.name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
         : '?';
 
+    /* Active nav item derived from URL */
+    const activeNav = navItems.find(({ href }) => url === href || url.startsWith(href + '/'));
+
+    /* Rail icon click: toggle panel if already active, else navigate */
+    const handleRailClick = useCallback((item: NavItem) => {
+        const isActive = url === item.href || url.startsWith(item.href + '/');
+        if (isActive) {
+            setSidebarOpen((o) => {
+                localStorage.setItem('sidebar-open', o ? '0' : '1');
+                return !o;
+            });
+        } else {
+            setSidebarOpen(true);
+            localStorage.setItem('sidebar-open', '1');
+            router.visit(item.href);
+        }
+    }, [url]);
+
     return (
         <div style={{ display: 'flex', height: '100vh', background: 'var(--bg)', color: 'var(--text)', overflow: 'hidden' }}>
 
-            {/* ── Sidebar ── */}
-            <aside style={{
-                width: collapsed ? 56 : 224,
+            {/* ── Rail (48px icon strip) ── */}
+            <nav style={{
+                width: 48,
                 flexShrink: 0,
                 background: 'var(--sidebar)',
                 borderRight: '1px solid var(--border)',
                 display: 'flex',
                 flexDirection: 'column',
-                transition: 'width 0.2s ease',
-                overflow: 'hidden',
+                alignItems: 'center',
+                padding: '8px 0',
+                gap: 2,
+                zIndex: 2,
             }}>
-                {/* Logo */}
+                {/* Logo mark */}
                 <div style={{
-                    display: 'flex', alignItems: 'center', padding: '16px 12px',
-                    borderBottom: '1px solid var(--border)', gap: 10, minHeight: 56,
+                    width: 28, height: 28, borderRadius: 'var(--radius-md)',
+                    background: 'var(--accent)', color: 'var(--bg)',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    fontWeight: 700, fontSize: 11, flexShrink: 0, marginBottom: 10,
+                }}>D</div>
+
+                {/* Nav icons */}
+                {navItems.map((item) => {
+                    const { href, label, Icon } = item;
+                    const active = url === href || url.startsWith(href + '/');
+                    return (
+                        <button
+                            key={href}
+                            onClick={() => handleRailClick(item)}
+                            title={label}
+                            style={{
+                                position: 'relative',
+                                width: 36, height: 36,
+                                borderRadius: 'var(--radius-md)',
+                                border: 'none',
+                                background: active ? 'var(--accent-bg)' : 'transparent',
+                                color: active ? 'var(--accent-text)' : 'var(--muted)',
+                                cursor: 'pointer',
+                                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                transition: 'color 0.12s, background 0.12s',
+                            }}
+                        >
+                            {/* Active indicator bar */}
+                            {active && (
+                                <span style={{
+                                    position: 'absolute', left: -6, top: '50%',
+                                    transform: 'translateY(-50%)',
+                                    width: 3, height: 16,
+                                    background: 'var(--accent)',
+                                    borderRadius: '0 2px 2px 0',
+                                }} />
+                            )}
+                            <Icon style={{ width: 16, height: 16 }} className="" />
+                        </button>
+                    );
+                })}
+
+                {/* Spacer */}
+                <div style={{ flex: 1 }} />
+
+                {/* User avatar */}
+                {user && (
+                    <div
+                        title={`${user.name}\n${user.email}`}
+                        style={{
+                            width: 28, height: 28, borderRadius: 'var(--radius-pill)',
+                            background: 'var(--accent-bg-strong)', color: 'var(--accent-text)',
+                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                            fontSize: 10, fontWeight: 700, flexShrink: 0, cursor: 'default',
+                            marginBottom: 4,
+                        }}
+                    >{initials}</div>
+                )}
+            </nav>
+
+            {/* ── Sidebar panel (collapsible) ── */}
+            <aside style={{
+                width: sidebarOpen ? 240 : 0,
+                flexShrink: 0,
+                background: 'var(--sidebar)',
+                borderRight: sidebarOpen ? '1px solid var(--border)' : 'none',
+                display: 'flex',
+                flexDirection: 'column',
+                overflow: 'hidden',
+                transition: 'width 0.22s cubic-bezier(0.22,1,0.36,1)',
+            }}>
+                {/* Panel header */}
+                <div style={{
+                    padding: '16px 16px 12px',
+                    borderBottom: '1px solid var(--border)',
+                    minHeight: 56, display: 'flex', alignItems: 'center',
+                    flexShrink: 0,
                 }}>
-                    <div style={{
-                        width: 28, height: 28, borderRadius: 'var(--radius-md)',
-                        background: 'var(--accent)', color: 'var(--bg)',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        fontWeight: 700, fontSize: 11, flexShrink: 0,
-                    }}>D</div>
-                    {!collapsed && (
-                        <div>
-                            <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--strong)' }}>Dashboard</div>
-                            <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--muted)' }}>Admin Panel</div>
-                        </div>
-                    )}
+                    <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--strong)', whiteSpace: 'nowrap' }}>
+                        {activeNav?.label ?? 'Menu'}
+                    </div>
                 </div>
 
-                {/* Nav */}
-                <nav style={{ flex: 1, padding: '8px 6px', display: 'flex', flexDirection: 'column', gap: 2 }}>
+                {/* Panel nav links */}
+                <nav style={{ flex: 1, padding: '8px 8px', display: 'flex', flexDirection: 'column', gap: 2, overflowY: 'auto' }}>
                     {navItems.map(({ href, label, Icon }) => {
                         const active = url === href || url.startsWith(href + '/');
                         return (
                             <Link key={href} href={href} style={{
-                                display: 'flex', alignItems: 'center', gap: 10,
-                                padding: collapsed ? '8px 14px' : '8px 10px',
+                                display: 'flex', alignItems: 'center', gap: 8,
+                                padding: '7px 10px',
                                 borderRadius: 'var(--radius-md)',
                                 fontSize: 'var(--font-size-sm)',
                                 fontWeight: active ? 500 : 400,
@@ -148,24 +232,24 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                                 transition: 'background 0.12s, color 0.12s',
                                 whiteSpace: 'nowrap',
                             }}>
-                                <Icon style={{ width: 16, height: 16, flexShrink: 0 }} className="" />
-                                {!collapsed && label}
+                                <Icon style={{ width: 14, height: 14, flexShrink: 0 }} className="" />
+                                {label}
                             </Link>
                         );
                     })}
                 </nav>
 
-                {/* User */}
-                {user && !collapsed && (
+                {/* User info footer */}
+                {user && (
                     <div style={{
                         padding: '12px', borderTop: '1px solid var(--border)',
-                        display: 'flex', alignItems: 'center', gap: 8,
+                        display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0,
                     }}>
                         <div style={{
-                            width: 28, height: 28, borderRadius: 'var(--radius-pill)',
+                            width: 26, height: 26, borderRadius: 'var(--radius-pill)',
                             background: 'var(--accent-bg-strong)', color: 'var(--accent-text)',
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            fontSize: 11, fontWeight: 700, flexShrink: 0,
+                            fontSize: 10, fontWeight: 700, flexShrink: 0,
                         }}>{initials}</div>
                         <div style={{ minWidth: 0 }}>
                             <div style={{ fontSize: 'var(--font-size-sm)', fontWeight: 500, color: 'var(--strong)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.name}</div>
@@ -173,22 +257,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                         </div>
                     </div>
                 )}
-
-                {/* Collapse toggle */}
-                <button
-                    onClick={() => setCollapsed((c) => !c)}
-                    style={{
-                        margin: '6px', padding: '6px', borderRadius: 'var(--radius-md)',
-                        background: 'transparent', border: '1px solid var(--border-subtle)',
-                        color: 'var(--muted)', cursor: 'pointer', display: 'flex',
-                        alignItems: 'center', justifyContent: 'center',
-                    }}
-                    title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-                >
-                    {collapsed
-                        ? <ChevronRightIcon style={{ width: 14, height: 14 }} className="" />
-                        : <ChevronLeftIcon  style={{ width: 14, height: 14 }} className="" />}
-                </button>
             </aside>
 
             {/* ── Main area ── */}
@@ -211,12 +279,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
                     {/* Appearance toggle */}
                     <button
-                        onClick={() => setPanelOpen((o) => !o)}
+                        onClick={() => setAppearOpen((o) => !o)}
                         style={{
                             padding: 6, borderRadius: 'var(--radius-md)',
-                            background: panelOpen ? 'var(--accent-bg)' : 'transparent',
-                            border: '1px solid ' + (panelOpen ? 'var(--accent-bg-strong)' : 'transparent'),
-                            color: panelOpen ? 'var(--accent-text)' : 'var(--muted)',
+                            background: appearOpen ? 'var(--accent-bg)' : 'transparent',
+                            border: '1px solid ' + (appearOpen ? 'var(--accent-bg-strong)' : 'transparent'),
+                            color: appearOpen ? 'var(--accent-text)' : 'var(--muted)',
                             cursor: 'pointer',
                         }}
                         title="Appearance"
@@ -243,12 +311,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </div>
 
             {/* ── Appearance panel (slide-in) ── */}
-            {panelOpen && (
+            {appearOpen && (
                 <div style={{
                     position: 'fixed', inset: 0, zIndex: 50,
                 }}>
                     {/* Backdrop */}
-                    <div style={{ position: 'absolute', inset: 0 }} onClick={() => setPanelOpen(false)} />
+                    <div style={{ position: 'absolute', inset: 0 }} onClick={() => setAppearOpen(false)} />
 
                     {/* Panel */}
                     <aside style={{
@@ -259,7 +327,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                         {/* Header */}
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                             <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--strong)' }}>Appearance</div>
-                            <button onClick={() => setPanelOpen(false)} style={{ background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', padding: 2 }}>
+                            <button onClick={() => setAppearOpen(false)} style={{ background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', padding: 2 }}>
                                 <XMarkIcon style={{ width: 16, height: 16 }} className="" />
                             </button>
                         </div>
