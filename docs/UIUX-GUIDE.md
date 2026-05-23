@@ -22,6 +22,10 @@ The primary layout is three-panel:
 - center panel for chat,
 - right panel for workspace file browsing and previews.
 
+### Sidebar: rail + child panel
+
+The left sidebar uses a two-panel "rail + child panel" pattern: the rail is icon-only (narrow) serving as the anchor/controller; selecting a rail item opens its child panel (a full panel with header, back/close, and title) rather than expanding list items. Child panels support pin/close, ESC/back to dismiss, focus management, role="navigation" for the rail and role="region" + aria-labelledby for child panels, lazy-loading heavy content, and syncing panel state with routing. On mobile the rail becomes a hamburger and child panels become slide-overs or fullscreen.
+
 Model, profile, workspace, attachments, voice input, context usage, Stop, and
 Send controls live in the composer footer. Settings and session-level tools live
 in the Hermes Control Center. Preserve this shape unless the change explicitly
